@@ -36,15 +36,18 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;font:17px/1.5 sys
 @media (prefers-color-scheme:dark){body{background:#14171b;color:#e9e6e0}input{background:#1c2026;color:inherit}}
 form{width:min(360px,calc(100vw - 32px))}
 h1{font-size:28px;margin:0 0 14px}
-input[type=password]{width:100%;font:inherit;padding:12px 14px;border:1px solid #c9c2b6;border-radius:10px;box-sizing:border-box}
-button{margin-top:12px;width:100%;font:inherit;font-weight:600;padding:12px;border:0;border-radius:10px;background:#2a7f7a;color:#fff;cursor:pointer}
+input#p{width:100%;padding-right:76px!important;font:inherit;padding:12px 14px;border:1px solid #c9c2b6;border-radius:10px;box-sizing:border-box}
+#b{margin-top:12px;width:100%;font:inherit;font-weight:600;padding:12px;border:0;border-radius:10px;background:#2a7f7a;color:#fff;cursor:pointer}
+.pw{position:relative}
+#t{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:auto;margin:0;padding:8px 12px;min-height:36px;background:transparent;color:inherit;font-size:15px;font-weight:600;border-radius:8px}
+#t:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #4b5aa8;outline-offset:2px}
 label.r{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:15px}
 #m{min-height:24px;margin-top:10px;font-size:15px;color:#c03d2b}
 </style></head><body>
 <form id="f" autocomplete="on">
 <h1>Family page</h1>
 <input type="text" name="username" value="family" autocomplete="username" hidden>
-<input id="p" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required autofocus>
+<div class="pw"><input id="p" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required autofocus><button type="button" id="t" aria-pressed="false" aria-controls="p">Show</button></div>
 <label class="r"><input id="r" type="checkbox"> Remember on this device</label>
 <button id="b">Open</button>
 <div id="m" role="status"></div>
@@ -66,6 +69,10 @@ async function show(key) {
   if (document.readyState === 'loading') await new Promise(r => addEventListener('DOMContentLoaded', r));
   try { const raw = localStorage.getItem(K); if (raw) await show(await crypto.subtle.importKey('raw', u(raw), 'AES-GCM', false, ['decrypt'])); } catch (e) { try { localStorage.removeItem(K); } catch (_) {} }
 })();
+document.getElementById('t').addEventListener('click', () => {
+  const p = document.getElementById('p'), t = document.getElementById('t'), show = p.type === 'password';
+  p.type = show ? 'text' : 'password'; t.textContent = show ? 'Hide' : 'Show'; t.setAttribute('aria-pressed', show); p.focus();
+});
 document.getElementById('f').addEventListener('submit', async e => {
   e.preventDefault();
   const m = document.getElementById('m'), b = document.getElementById('b');
