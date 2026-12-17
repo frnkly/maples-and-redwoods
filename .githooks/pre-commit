@@ -1,0 +1,15 @@
+#!/bin/sh
+# Blocks anything that isn't on the allowlist, and any docs page that isn't locked ciphertext.
+# Enable once per clone: git config core.hooksPath .githooks
+fail=0
+for f in $(git diff --cached --name-only --diff-filter=ACMR); do
+  case "$f" in
+    README.md|CLAUDE.md|lock.mjs|.gitignore|.githooks/pre-commit) ;;
+    docs/index.html)
+      if ! git show ":$f" | grep -q '"cipher":"AES-256-GCM"'; then
+        echo "BLOCKED: $f is not a page produced by lock.mjs"; fail=1
+      fi ;;
+    *) echo "BLOCKED: $f is not on the allowlist in .githooks/pre-commit"; fail=1 ;;
+  esac
+done
+[ $fail -eq 0 ] || { echo "Nothing was committed. Never put personal information in this public repo."; exit 1; }

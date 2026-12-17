@@ -1,0 +1,85 @@
+// Encrypts a page into a password-locked page that is safe to host publicly.
+// Usage: node lock.mjs <input.html> <output.html>
+// The password is read from the PAGE_PASSWORD env var, or asked for on the terminal.
+// Nothing but ciphertext, salt and IV ends up in the output.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { webcrypto as crypto } from 'node:crypto';
+import { createInterface } from 'node:readline';
+
+// Symmetric-only design, aligned with NSA CNSA 2.0 (AES-256, SHA-384/512). No public-key crypto,
+// so nothing here is exposed to Shor's algorithm. Algorithm names are stored in the payload
+// so they can be swapped later (crypto agility).
+const ITER = 600000; // PBKDF2 iterations
+const HASH = 'SHA-512';
+const [, , inFile, outFile] = process.argv;
+if (!inFile || !outFile) { console.error('Usage: node lock.mjs <input.html> <output.html>'); process.exit(1); }
+
+const ask = q => new Promise(res => { const rl = createInterface({ input: process.stdin, output: process.stdout }); rl.question(q, a => { rl.close(); res(a); }); });
+const password = process.env.PAGE_PASSWORD || await ask('Password: ');
+if (password.length < 28) { console.error('Use a passphrase of at least 28 characters (e.g. 6 random words).'); process.exit(1); }
+
+const enc = new TextEncoder();
+const salt = crypto.getRandomValues(new Uint8Array(16));
+const iv = crypto.getRandomValues(new Uint8Array(12));
+const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: ITER, hash: HASH }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(readFileSync(inFile, 'utf8'))));
+const b64 = u => Buffer.from(u).toString('base64');
+const payload = JSON.stringify({ v: 2, kdf: 'PBKDF2', hash: HASH, cipher: 'AES-256-GCM', iter: ITER, salt: b64(salt), iv: b64(iv), ct: b64(ct) });
+
+writeFileSync(outFile, `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Family page</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100vh;display:grid;place-items:center;font:17px/1.5 system-ui,-apple-system,sans-serif;background:#faf7f2;color:#1f2a33}
+@media (prefers-color-scheme:dark){body{background:#14171b;color:#e9e6e0}input{background:#1c2026;color:inherit}}
+form{width:min(360px,calc(100vw - 32px))}
+h1{font-size:28px;margin:0 0 14px}
+input[type=password]{width:100%;font:inherit;padding:12px 14px;border:1px solid #c9c2b6;border-radius:10px;box-sizing:border-box}
+button{margin-top:12px;width:100%;font:inherit;font-weight:600;padding:12px;border:0;border-radius:10px;background:#2a7f7a;color:#fff;cursor:pointer}
+label.r{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:15px}
+#m{min-height:24px;margin-top:10px;font-size:15px;color:#c03d2b}
+</style></head><body>
+<form id="f" autocomplete="on">
+<h1>Family page</h1>
+<input type="text" name="username" value="family" autocomplete="username" hidden>
+<input id="p" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required autofocus>
+<label class="r"><input id="r" type="checkbox"> Remember on this device</label>
+<button id="b">Open</button>
+<div id="m" role="status"></div>
+</form>
+<script>
+{
+const P = ${payload};
+const u = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const K = 'fam-key-' + P.salt;
+async function derive(pw) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: u(P.salt), iterations: P.iter, hash: P.hash || 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+}
+async function show(key) {
+  const html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u(P.iv) }, key, u(P.ct)));
+  document.open(); document.write(html); document.close();
+}
+(async () => { // remembered key
+  if (document.readyState === 'loading') await new Promise(r => addEventListener('DOMContentLoaded', r));
+  try { const raw = localStorage.getItem(K); if (raw) await show(await crypto.subtle.importKey('raw', u(raw), 'AES-GCM', false, ['decrypt'])); } catch (e) { try { localStorage.removeItem(K); } catch (_) {} }
+})();
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const m = document.getElementById('m'), b = document.getElementById('b');
+  m.textContent = ''; b.disabled = true; b.textContent = 'Unlocking…';
+  try {
+    const key = await derive(document.getElementById('p').value);
+    if (document.getElementById('r').checked) {
+      const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key));
+      try { localStorage.setItem(K, btoa(String.fromCharCode(...raw))); } catch (_) {}
+    }
+    await show(key);
+  } catch (err) { m.textContent = 'That password didn\\'t work.'; b.disabled = false; b.textContent = 'Open'; }
+});
+}
+</script></body></html>
+`);
+console.log('Wrote ' + outFile);
