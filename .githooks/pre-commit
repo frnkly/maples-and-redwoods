@@ -5,6 +5,7 @@ fail=0
 for f in $(git diff --cached --name-only --diff-filter=ACMR); do
   case "$f" in
     README.md|CLAUDE.md|lock.mjs|.gitignore|.githooks/pre-commit) ;;
+    docs/fonts/*.woff2|docs/fonts/LICENSE-*.txt) ;;
     docs/index.html)
       if ! git show ":$f" | grep -q '"cipher":"AES-256-GCM"'; then
         echo "BLOCKED: $f is not a page produced by lock.mjs"; fail=1

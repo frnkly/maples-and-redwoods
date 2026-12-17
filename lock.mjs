@@ -32,20 +32,27 @@ writeFileSync(outFile, `<!DOCTYPE html>
 <meta name="robots" content="noindex,nofollow"><title>Family page</title>
 <style>
 :root{color-scheme:light dark}
-body{margin:0;min-height:100vh;display:grid;place-items:center;font:17px/1.5 system-ui,-apple-system,sans-serif;background:#faf7f2;color:#1f2a33}
+@font-face{font-family:'Young Serif';font-weight:400;font-display:swap;src:url(fonts/young-serif-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Outfit;font-weight:400;font-display:swap;src:url(fonts/outfit-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Caveat;font-weight:700;font-display:swap;src:url(fonts/caveat-latin-700-normal.woff2) format('woff2')}
+body{margin:0;min-height:100vh;display:grid;place-items:center;font:17px/1.5 Outfit,system-ui,-apple-system,sans-serif;background:#faf7f2;color:#1f2a33}
 @media (prefers-color-scheme:dark){body{background:#14171b;color:#e9e6e0}input{background:#1c2026;color:inherit}}
 form{width:min(360px,calc(100vw - 32px))}
-h1{font-size:28px;margin:0 0 14px}
+h1{font-family:'Young Serif',Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;margin:0 0 4px}
+.sub{font-family:Caveat,'Bradley Hand',cursive;font-weight:700;font-size:22px;color:#2a7f7a;margin:0 0 16px;transform:rotate(-1.5deg);transform-origin:left}
+@media (prefers-color-scheme:dark){.sub{color:#5cc2bb}}
 input#p{width:100%;padding-right:76px!important;font:inherit;padding:12px 14px;border:1px solid #c9c2b6;border-radius:10px;box-sizing:border-box}
 #b{margin-top:12px;width:100%;font:inherit;font-weight:600;padding:12px;border:0;border-radius:10px;background:#2a7f7a;color:#fff;cursor:pointer}
 .pw{position:relative}
-#t{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:auto;margin:0;padding:8px 12px;min-height:36px;background:transparent;color:inherit;font-size:15px;font-weight:600;border-radius:8px}
+#t{position:absolute;border:0;font-family:inherit;right:6px;top:50%;transform:translateY(-50%);width:auto;margin:0;padding:8px 12px;min-height:36px;background:transparent;color:inherit;font-size:15px;font-weight:600;border-radius:8px}
 #t:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #4b5aa8;outline-offset:2px}
 label.r{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:15px}
 #m{min-height:24px;margin-top:10px;font-size:15px;color:#c03d2b}
 </style></head><body>
 <form id="f" autocomplete="on">
 <h1>Family page</h1>
+<p class="sub">just for the four of us</p>
 <input type="text" name="username" value="family" autocomplete="username" hidden>
 <div class="pw"><input id="p" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required autofocus><button type="button" id="t" aria-pressed="false" aria-controls="p">Show</button></div>
 <label class="r"><input id="r" type="checkbox"> Remember on this device</label>
