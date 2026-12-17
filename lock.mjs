@@ -16,7 +16,7 @@ if (!inFile || !outFile) { console.error('Usage: node lock.mjs <input.html> <out
 
 const ask = q => new Promise(res => { const rl = createInterface({ input: process.stdin, output: process.stdout }); rl.question(q, a => { rl.close(); res(a); }); });
 const password = process.env.PAGE_PASSWORD || await ask('Password: ');
-if (password.length < 28) { console.error('Use a passphrase of at least 28 characters (e.g. 6 random words).'); process.exit(1); }
+if (password.length < 24) { console.error('Use a passphrase of at least 24 characters (e.g. 5 random words).'); process.exit(1); }
 
 const enc = new TextEncoder();
 const salt = crypto.getRandomValues(new Uint8Array(16));

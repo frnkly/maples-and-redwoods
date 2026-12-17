@@ -49,7 +49,7 @@ GitHub Pages: **Settings → Pages → Deploy from a branch → `main` / `/docs`
 
 ## House rules
 
-- Use a passphrase of 6 or more random words. The script refuses anything under 28 characters.
+- Use a passphrase of 5 or more random words. The script refuses anything under 24 characters.
 - Never commit the readable page, not even once. Git history is public and permanent.
 - Changing the passphrase protects new versions only; old versions stay in history under the old one.
 - "Remember on this device" keeps the derived key in that browser's local storage. Use it only on your own devices.
