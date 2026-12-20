@@ -2,7 +2,7 @@
 // Usage: node lock.mjs <input.html> <output.html>
 // The password is read from the PAGE_PASSWORD env var, or asked for on the terminal.
 // Nothing but ciphertext, salt and IV ends up in the output.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { webcrypto as crypto } from 'node:crypto';
 import { createInterface } from 'node:readline';
 
@@ -19,7 +19,13 @@ const password = process.env.PAGE_PASSWORD || await ask('Password: ');
 if (password.length < 24) { console.error('Use a passphrase of at least 24 characters (e.g. 5 random words).'); process.exit(1); }
 
 const enc = new TextEncoder();
-const salt = crypto.getRandomValues(new Uint8Array(16));
+// Reuse the previous build's salt so "Remember on this device" keeps working across updates.
+// The IV stays random for every build, which is what AES-GCM needs.
+let salt = crypto.getRandomValues(new Uint8Array(16));
+try {
+  const prev = JSON.parse(readFileSync(outFile, 'utf8').match(/const P = (\{.*?\});/)[1]);
+  if (prev.iter === ITER && prev.hash === HASH && prev.salt) salt = new Uint8Array(Buffer.from(prev.salt, 'base64'));
+} catch (e) { /* no previous build: new salt */ }
 const iv = crypto.getRandomValues(new Uint8Array(12));
 const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
 const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: ITER, hash: HASH }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
