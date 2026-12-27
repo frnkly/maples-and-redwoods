@@ -16,6 +16,7 @@ leaves your device. Without the passphrase, the file is unreadable noise.
 | Key derivation | PBKDF2-HMAC-SHA-512, 600,000 iterations, random 16-byte salt |
 | Nonce | Random 96-bit IV per build |
 | Runtime | Browser Web Crypto API, no third-party code |
+| Content Security Policy | Only the page's own scripts run (by SHA-256 hash); no outside requests, forms or scripts |
 
 There is no public-key cryptography anywhere, which is the part that quantum computers threaten.
 AES-256 and SHA-512 are the symmetric algorithms in NSA's CNSA 2.0 suite. Algorithm names are
