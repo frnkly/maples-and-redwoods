@@ -31,8 +31,12 @@ docs/index.html     the locked page, served by GitHub Pages
 
 ## Safety guard
 
-Run `git config core.hooksPath .githooks` once after cloning. The pre-commit hook allows only
-known files, and only a `docs/index.html` that is real ciphertext.
+Run `git config core.hooksPath .githooks` once after cloning. The hooks:
+
+- allow only known files, and only a `docs/index.html` that is real ciphertext;
+- scan staged files and the branch name against a private word list kept outside the repo
+  (`BLOCKLIST_FILE`, or `~/.config/maples-and-redwoods/blocklist.txt`); commits fail without it;
+- accept only the commit messages "Update timeline" and "Update page".
 
 ## Updating the page
 

@@ -1,10 +1,13 @@
 #!/bin/sh
-# Blocks anything that isn't on the allowlist, and any docs page that isn't locked ciphertext.
+# 1. Blocks anything that isn't on the allowlist, and any docs page that isn't locked ciphertext.
+# 2. Scans staged text files for words on a private blocklist kept OUTSIDE this repo.
+#    Set BLOCKLIST_FILE, or put one word or phrase per line in ~/.config/maples-and-redwoods/blocklist.txt
 # Enable once per clone: git config core.hooksPath .githooks
 fail=0
-for f in $(git diff --cached --name-only --diff-filter=ACMR); do
+files=$(git diff --cached --name-only --diff-filter=ACMR)
+for f in $files; do
   case "$f" in
-    README.md|CLAUDE.md|lock.mjs|.gitignore|.githooks/pre-commit) ;;
+    README.md|CLAUDE.md|lock.mjs|.gitignore|.githooks/pre-commit|.githooks/commit-msg) ;;
     docs/robots.txt) ;;
     docs/fonts/*.woff2|docs/fonts/LICENSE-*.txt) ;;
     docs/index.html)
@@ -14,4 +17,20 @@ for f in $(git diff --cached --name-only --diff-filter=ACMR); do
     *) echo "BLOCKED: $f is not on the allowlist in .githooks/pre-commit"; fail=1 ;;
   esac
 done
+
+bl="${BLOCKLIST_FILE:-$HOME/.config/maples-and-redwoods/blocklist.txt}"
+if [ ! -s "$bl" ]; then
+  echo "BLOCKED: private blocklist not found at $bl (set BLOCKLIST_FILE)."; fail=1
+else
+  pats=$(mktemp); grep -v '^[[:space:]]*\(#\|$\)' "$bl" > "$pats"
+  for f in $files; do
+    case "$f" in docs/index.html|*.woff2) continue ;; esac
+    if git show ":$f" | grep -qiwF -f "$pats"; then
+      echo "BLOCKED: $f contains a word from the private blocklist."; fail=1
+    fi
+  done
+  # Branch name too.
+  if git symbolic-ref --short HEAD 2>/dev/null | grep -qiwF -f "$pats"; then echo "BLOCKED: branch name contains a blocklisted word."; fail=1; fi
+  rm -f "$pats"
+fi
 [ $fail -eq 0 ] || { echo "Nothing was committed. Never put personal information in this public repo."; exit 1; }

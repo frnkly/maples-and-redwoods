@@ -1,0 +1,12 @@
+#!/bin/sh
+# Only the agreed vague commit messages are allowed in this public repo.
+# Allowed subjects: "Update timeline", "Update page", "Initial setup".
+# Allowed trailers: Co-Authored-By, Claude-Session. Nothing else.
+msg="$1"
+subject=$(grep -v '^#' "$msg" | sed -n '1p')
+case "$subject" in
+  "Update timeline"|"Update page"|"Initial setup") ;;
+  *) echo "BLOCKED: commit message must be exactly \"Update timeline\" or \"Update page\"."; exit 1 ;;
+esac
+extra=$(grep -v '^#' "$msg" | sed '1d' | grep -v '^[[:space:]]*$' | grep -Ev '^(Co-Authored-By|Claude-Session): ')
+if [ -n "$extra" ]; then echo "BLOCKED: no extra text in commit messages (only Co-Authored-By / Claude-Session trailers)."; exit 1; fi

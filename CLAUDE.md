@@ -11,4 +11,6 @@ This repo is **public**. It publishes an encrypted family page.
    in `private/` (gitignored) and is never committed, staged or pasted anywhere public.
 4. Before any commit, run `git config core.hooksPath .githooks` once so the pre-commit allowlist
    is active. If the hook blocks a file, do not bypass it with `--no-verify`; ask the owner.
-5. When in doubt, leave it out.
+5. Commits need `BLOCKLIST_FILE` pointing at the owner's private word list (never in this repo).
+   The commit-msg hook only accepts "Update timeline" or "Update page".
+6. When in doubt, leave it out.
