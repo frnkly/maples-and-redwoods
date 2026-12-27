@@ -35,7 +35,7 @@ const payload = JSON.stringify({ v: 2, kdf: 'PBKDF2', hash: HASH, cipher: 'AES-2
 
 writeFileSync(outFile, `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Family page</title>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Family page</title>
 <style>
 :root{color-scheme:light dark}
 @font-face{font-family:'Young Serif';font-weight:400;font-display:swap;src:url(fonts/young-serif-latin-400-normal.woff2) format('woff2')}
