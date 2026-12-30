@@ -13,7 +13,9 @@ This repo is **public**. It publishes an encrypted family page.
    is active. If the hook blocks a file, do not bypass it with `--no-verify`; ask the owner.
 5. Commits need `BLOCKLIST_FILE` pointing at the owner's private word list (never in this repo).
    The commit-msg hook only accepts "Update timeline" or "Update page".
-6. When in doubt, leave it out.
+6. Every change goes through a pull request, including routine page updates. Never push directly to
+   `main`.
+7. When in doubt, leave it out.
 
 ## Before opening a pull request
 
