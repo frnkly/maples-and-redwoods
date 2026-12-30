@@ -4,10 +4,10 @@
 #    Set BLOCKLIST_FILE, or put one word or phrase per line in ~/.config/maples-and-redwoods/blocklist.txt
 # Enable once per clone: git config core.hooksPath .githooks
 fail=0
-files=$(git diff --cached --name-only --diff-filter=ACMR)
+files=$(git diff --cached --name-only --diff-filter=ACMRT)
 for f in $files; do
   case "$f" in
-    README.md|CLAUDE.md|lock.mjs|.gitignore|.githooks/pre-commit|.githooks/commit-msg) ;;
+    README.md|AGENTS.md|CLAUDE.md|lock.mjs|.gitignore|.githooks/pre-commit|.githooks/commit-msg) ;;
     docs/robots.txt) ;;
     docs/fonts/*.woff2|docs/fonts/LICENSE-*.txt) ;;
     docs/index.html)
