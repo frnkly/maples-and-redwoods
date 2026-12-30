@@ -14,3 +14,16 @@ This repo is **public**. It publishes an encrypted family page.
 5. Commits need `BLOCKLIST_FILE` pointing at the owner's private word list (never in this repo).
    The commit-msg hook only accepts "Update timeline" or "Update page".
 6. When in doubt, leave it out.
+
+## Before opening a pull request
+
+1. Review your own complete change against the base branch. Use this repo's code review skill if it
+   has one, otherwise any code review skill or command you have. Failing that, read the diff by hand
+   for correctness, security, privacy, performance, maintainability, tests and docs, and whether it
+   does what was asked.
+2. Verify each finding against the code and fix the real ones. Then run the relevant checks and
+   review the fixes.
+3. If a serious finding is left unfixed, ask the owner before opening the pull request.
+4. Say in the pull request description how the change was reviewed and what was left open. The
+   description is public, so rule 1 above applies: describe a sensitive finding to the owner
+   privately, not there.
