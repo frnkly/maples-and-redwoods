@@ -43,12 +43,18 @@ Run `git config core.hooksPath .githooks` once after cloning. The hooks:
 
 Needs Node 18 or later.
 
+Every change goes through a pull request, so start from an up-to-date `main` on a new branch.
+Branch names and pull request text are public too, so keep them vague.
+
 ```sh
+git switch -c update-page   # any new, vague branch name
 node lock.mjs private/timeline.html docs/index.html   # prompts for the passphrase
 git add docs/index.html
 git commit -m "Update timeline"
-git push
+git push -u origin HEAD
 ```
+
+Then open a pull request into `main`. The live page updates after it's merged.
 
 GitHub Pages: **Settings → Pages → Deploy from a branch → `main` / `/docs`**.
 
